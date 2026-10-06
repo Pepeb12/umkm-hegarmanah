@@ -1,0 +1,23 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='none'>
+    <!-- Top gold waves -->
+    <path d='M-10,-10 L-10,150 Q960,300 1930,50 L1930,-10 Z' fill='#b48b36' opacity='0.9'/>
+    <path d='M-10,-10 L-10,120 Q960,260 1930,20 L1930,-10 Z' fill='#ffd700' opacity='0.7'/>
+    
+    <!-- Top thin lines -->
+    <path d='M-10,180 Q960,340 1930,80' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.7'/>
+    <path d='M-10,210 Q960,380 1930,110' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.6'/>
+    <path d='M-10,240 Q960,420 1930,140' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.5'/>
+    <path d='M-10,270 Q960,460 1930,170' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.4'/>
+    <path d='M-10,300 Q960,500 1930,200' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.3'/>
+    
+    <!-- Bottom gold waves -->
+    <path d='M-10,1090 L-10,850 Q960,700 1930,950 L1930,1090 Z' fill='#b48b36' opacity='0.9'/>
+    <path d='M-10,1090 L-10,880 Q960,740 1930,980 L1930,1090 Z' fill='#ffd700' opacity='0.7'/>
+    
+    <!-- Bottom thin lines -->
+    <path d='M-10,820 Q960,660 1930,920' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.7'/>
+    <path d='M-10,790 Q960,620 1930,890' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.6'/>
+    <path d='M-10,760 Q960,580 1930,860' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.5'/>
+    <path d='M-10,730 Q960,540 1930,830' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.4'/>
+    <path d='M-10,700 Q960,500 1930,800' stroke='#ffd700' stroke-width='3' fill='none' opacity='0.3'/>
+</svg>

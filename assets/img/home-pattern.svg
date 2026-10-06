@@ -1,0 +1,73 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='none'>
+    <defs>
+        <linearGradient id="blue_green_gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#123b5d" />
+            <stop offset="50%" stop-color="#14532d" />
+            <stop offset="100%" stop-color="#123b5d" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Top waves -->
+    <path fill='url(#blue_green_gradient)' opacity='0.9'>
+        <animate attributeName='d' dur='8s' repeatCount='indefinite'
+            values='
+                M-10,-10 L-10,150 Q960,300 1930,50 L1930,-10 Z;
+                M-10,-10 L-10,50 Q960,200 1930,150 L1930,-10 Z;
+                M-10,-10 L-10,150 Q960,300 1930,50 L1930,-10 Z
+            '/>
+    </path>
+    <path fill='#14532d' opacity='0.5'>
+        <animate attributeName='d' dur='10s' repeatCount='indefinite'
+            values='
+                M-10,-10 L-10,120 Q960,260 1930,20 L1930,-10 Z;
+                M-10,-10 L-10,20 Q960,260 1930,120 L1930,-10 Z;
+                M-10,-10 L-10,120 Q960,260 1930,20 L1930,-10 Z
+            '/>
+    </path>
+    
+    <!-- Thin lines animated -->
+    <path stroke='#123b5d' stroke-width='3' fill='none' opacity='0.7'>
+        <animate attributeName='d' dur='9s' repeatCount='indefinite'
+            values='M-10,180 Q960,340 1930,80; M-10,80 Q960,240 1930,180; M-10,180 Q960,340 1930,80'/>
+    </path>
+    <path stroke='#14532d' stroke-width='3' fill='none' opacity='0.5'>
+        <animate attributeName='d' dur='11s' repeatCount='indefinite'
+            values='M-10,210 Q960,380 1930,110; M-10,110 Q960,280 1930,210; M-10,210 Q960,380 1930,110'/>
+    </path>
+    <path stroke='#123b5d' stroke-width='3' fill='none' opacity='0.3'>
+        <animate attributeName='d' dur='13s' repeatCount='indefinite'
+            values='M-10,240 Q960,420 1930,140; M-10,140 Q960,320 1930,240; M-10,240 Q960,420 1930,140'/>
+    </path>
+    
+    <!-- Bottom waves -->
+    <path fill='url(#blue_green_gradient)' opacity='0.9'>
+        <animate attributeName='d' dur='8s' repeatCount='indefinite'
+            values='
+                M-10,1090 L-10,850 Q960,700 1930,950 L1930,1090 Z;
+                M-10,1090 L-10,950 Q960,850 1930,850 L1930,1090 Z;
+                M-10,1090 L-10,850 Q960,700 1930,950 L1930,1090 Z
+            '/>
+    </path>
+    <path fill='#14532d' opacity='0.5'>
+        <animate attributeName='d' dur='10s' repeatCount='indefinite'
+            values='
+                M-10,1090 L-10,880 Q960,740 1930,980 L1930,1090 Z;
+                M-10,1090 L-10,980 Q960,880 1930,880 L1930,1090 Z;
+                M-10,1090 L-10,880 Q960,740 1930,980 L1930,1090 Z
+            '/>
+    </path>
+    
+    <!-- Bottom thin lines animated -->
+    <path stroke='#123b5d' stroke-width='3' fill='none' opacity='0.7'>
+        <animate attributeName='d' dur='9s' repeatCount='indefinite'
+            values='M-10,820 Q960,660 1930,920; M-10,920 Q960,800 1930,820; M-10,820 Q960,660 1930,920'/>
+    </path>
+    <path stroke='#14532d' stroke-width='3' fill='none' opacity='0.5'>
+        <animate attributeName='d' dur='11s' repeatCount='indefinite'
+            values='M-10,790 Q960,620 1930,890; M-10,890 Q960,760 1930,790; M-10,790 Q960,620 1930,890'/>
+    </path>
+    <path stroke='#123b5d' stroke-width='3' fill='none' opacity='0.3'>
+        <animate attributeName='d' dur='13s' repeatCount='indefinite'
+            values='M-10,760 Q960,580 1930,860; M-10,860 Q960,720 1930,760; M-10,760 Q960,580 1930,860'/>
+    </path>
+</svg>

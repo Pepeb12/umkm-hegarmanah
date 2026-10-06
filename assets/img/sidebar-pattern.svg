@@ -1,0 +1,23 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 400' preserveAspectRatio='none'>
+    <!-- Top elegant gold lines (thin) -->
+    <path d='M-10,10 Q40,50 110,10' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.7'/>
+    <path d='M-10,15 Q40,55 110,15' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.6'/>
+    <path d='M-10,20 Q40,60 110,20' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.5'/>
+    <path d='M-10,25 Q40,65 110,25' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.4'/>
+    <path d='M-10,30 Q40,70 110,30' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.3'/>
+    
+    <!-- Top thick gold edge -->
+    <path d='M-10,-10 L-10,5 Q40,45 110,5 L110,-10 Z' fill='#b48b36' opacity='0.9'/>
+    
+    <!-- Bottom sweeping gold ribbon -->
+    <path d='M30,410 Q60,320 110,280 L110,410 Z' fill='#b48b36' opacity='0.9'/>
+    <path d='M40,410 Q65,330 110,290 L110,410 Z' fill='#ffd700' opacity='0.7'/>
+    
+    <!-- Bottom elegant gold lines (thin) following the curve -->
+    <path d='M-10,370 Q40,380 70,330 T110,270' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.7'/>
+    <path d='M-10,375 Q40,385 75,335 T110,275' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.6'/>
+    <path d='M-10,380 Q40,390 80,340 T110,280' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.5'/>
+    <path d='M-10,385 Q40,395 85,345 T110,285' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.4'/>
+    <path d='M-10,390 Q40,400 90,350 T110,290' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.3'/>
+    <path d='M-10,395 Q40,405 95,355 T110,295' stroke='#ffd700' stroke-width='0.5' fill='none' opacity='0.2'/>
+</svg>

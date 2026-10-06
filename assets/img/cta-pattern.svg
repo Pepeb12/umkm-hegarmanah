@@ -1,0 +1,44 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 400' preserveAspectRatio='none'>
+    <defs>
+        <linearGradient id="cta-blue" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0284c7" />
+            <stop offset="100%" stop-color="#0369a1" />
+        </linearGradient>
+        <linearGradient id="cta-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fbbf24" />
+            <stop offset="100%" stop-color="#f59e0b" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Base background -->
+    <rect width="100%" height="100%" fill="#0f172a" />
+    <rect width="100%" height="100%" fill="url(#cta-blue)" opacity="0.6" />
+    
+    <!-- Animated Waves -->
+    <path fill='url(#cta-gold)' opacity='0.2'>
+        <animate attributeName='d' dur='15s' repeatCount='indefinite'
+            values='
+                M-10,410 L-10,300 Q960,100 1930,300 L1930,410 Z;
+                M-10,410 L-10,250 Q960,350 1930,250 L1930,410 Z;
+                M-10,410 L-10,300 Q960,100 1930,300 L1930,410 Z
+            '/>
+    </path>
+    <path fill='#ffffff' opacity='0.1'>
+        <animate attributeName='d' dur='20s' repeatCount='indefinite'
+            values='
+                M-10,410 L-10,350 Q960,200 1930,350 L1930,410 Z;
+                M-10,410 L-10,200 Q960,300 1930,200 L1930,410 Z;
+                M-10,410 L-10,350 Q960,200 1930,350 L1930,410 Z
+            '/>
+    </path>
+    
+    <!-- Thin animated lines (like the home pattern) -->
+    <path stroke='url(#cta-gold)' stroke-width='2' fill='none' opacity='0.4'>
+        <animate attributeName='d' dur='12s' repeatCount='indefinite'
+            values='M-10,100 Q960,300 1930,100; M-10,250 Q960,50 1930,250; M-10,100 Q960,300 1930,100'/>
+    </path>
+    <path stroke='#ffffff' stroke-width='1.5' fill='none' opacity='0.3'>
+        <animate attributeName='d' dur='18s' repeatCount='indefinite'
+            values='M-10,50 Q960,350 1930,150; M-10,300 Q960,0 1930,300; M-10,50 Q960,350 1930,150'/>
+    </path>
+</svg>
