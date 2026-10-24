@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $username_err = "Akun Anda tidak memiliki hak akses sebagai " . ($role_type === 'admin' ? "ADMIN" : "UMKM") . "!";
                 } else {
                     $can_login = true;
-                    
+
                     if ($user['role'] === 'pelaku') {
                         $stmtUmkm = $pdo->prepare("SELECT status FROM umkm WHERE user_id = :user_id LIMIT 1");
                         $stmtUmkm->bindParam(':user_id', $user['id']);
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Update terakhir_login
                         $stmtUpdateLogin = $pdo->prepare("UPDATE users SET terakhir_login = NOW() WHERE id = :id");
                         $stmtUpdateLogin->execute([':id' => $user['id']]);
-                        
+
                         // Set session
                         $_SESSION['user_id'] = $user['id'];
                         $_SESSION['username'] = $user['username'];
@@ -97,17 +97,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <link rel="icon" type="image/png" href="assets/img/logo.png?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - UMKM Desa Hegarmanah</title>
-    
+
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -152,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.5);
         }
-        
+
         /* Dynamic Background Pattern for Public Pages */
         .bg-pattern {
             background-color: #FDE047 !important;
@@ -166,20 +168,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .role-indicator {
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        input[type="radio"]:checked + label {
+
+        input[type="radio"]:checked+label {
             color: #fff;
         }
     </style>
 </head>
+
 <body class="bg-pattern antialiased min-h-screen flex items-center justify-center p-6 relative overflow-x-hidden">
 
     <!-- Card -->
     <div class="bg-white w-full max-w-md rounded-[2.5rem] p-6 sm:p-10 relative z-10 my-10">
-        
+
         <!-- Header -->
         <div class="text-center mb-8">
             <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
-                <img src="assets/img/logo.png" alt="Logo" class="w-full h-full object-contain drop-shadow-md mix-blend-multiply">
+                <img src="assets/img/logo.png" alt="Logo"
+                    class="w-full h-full object-contain drop-shadow-md mix-blend-multiply">
             </div>
             <p class="text-brand-navy font-bold text-lg">Website UMKM Desa Hegarmanah</p>
             <p class="text-brand-navy/70 text-sm font-medium mt-1">Kecamatan Jatinangor</p>
@@ -188,14 +193,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Custom Segmented Control for Role -->
         <div class="relative bg-slate-200/50 rounded-full p-1 mb-8 flex" id="roleTabs">
             <!-- Background Indicator -->
-            <div class="absolute top-1 left-1 bottom-1 w-[calc(50%-4px)] bg-brand-navy rounded-full shadow-md role-indicator" id="roleIndicator"></div>
-            
-            <label class="relative w-1/2 text-center py-2.5 text-sm font-bold text-white cursor-pointer z-10 transition-colors" id="labelUmkm">
-                <input type="radio" name="role_selector" value="pelaku" class="hidden" checked onchange="switchRole('pelaku')">
+            <div class="absolute top-1 left-1 bottom-1 w-[calc(50%-4px)] bg-brand-navy rounded-full shadow-md role-indicator"
+                id="roleIndicator"></div>
+
+            <label
+                class="relative w-1/2 text-center py-2.5 text-sm font-bold text-white cursor-pointer z-10 transition-colors"
+                id="labelUmkm">
+                <input type="radio" name="role_selector" value="pelaku" class="hidden" checked
+                    onchange="switchRole('pelaku')">
                 <i data-lucide="store" class="inline-block w-4 h-4 mr-1 -mt-1"></i> UMKM
             </label>
-            
-            <label class="relative w-1/2 text-center py-2.5 text-sm font-bold text-brand-navy hover:text-slate-700 cursor-pointer z-10 transition-colors" id="labelAdmin">
+
+            <label
+                class="relative w-1/2 text-center py-2.5 text-sm font-bold text-brand-navy hover:text-slate-700 cursor-pointer z-10 transition-colors"
+                id="labelAdmin">
                 <input type="radio" name="role_selector" value="admin" class="hidden" <?= (isset($_POST['role_type']) && $_POST['role_type'] === 'admin') ? 'checked' : '' ?> onchange="switchRole('admin')">
                 <i data-lucide="shield-check" class="inline-block w-4 h-4 mr-1 -mt-1"></i> ADMIN
             </label>
@@ -203,19 +214,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="POST" action="" autocomplete="off" novalidate id="loginForm">
             <!-- Hidden Role Input to hold the selected value -->
-            <input type="hidden" name="role_type" id="role_type" value="<?= isset($_POST['role_type']) ? htmlspecialchars($_POST['role_type']) : 'pelaku' ?>">
+            <input type="hidden" name="role_type" id="role_type"
+                value="<?= isset($_POST['role_type']) ? htmlspecialchars($_POST['role_type']) : 'pelaku' ?>">
 
             <!-- Email Input -->
             <div class="mb-5">
                 <label for="username" class="block text-sm font-bold text-brand-navy mb-2">Alamat Gmail</label>
                 <div class="relative group">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <i data-lucide="mail" class="w-5 h-5 text-slate-400 group-focus-within:text-brand-teal transition-colors"></i>
+                        <i data-lucide="mail"
+                            class="w-5 h-5 text-slate-400 group-focus-within:text-brand-teal transition-colors"></i>
                     </div>
-                    <input type="email" name="username" id="username" class="block w-full pl-11 pr-4 py-3 bg-white/50 border <?= !empty($username_err) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all placeholder-slate-400" placeholder="contoh@gmail.com" required autofocus autocomplete="new-password" value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : '' ?>">
+                    <input type="email" name="username" id="username"
+                        class="block w-full pl-11 pr-4 py-3 bg-white/50 border <?= !empty($username_err) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all placeholder-slate-400"
+                        placeholder="contoh@gmail.com" required autofocus autocomplete="new-password"
+                        value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : '' ?>">
                 </div>
                 <?php if (!empty($username_err)): ?>
-                    <p class="mt-2 text-sm text-red-500 flex items-center gap-1 font-medium"><i data-lucide="alert-circle" class="w-4 h-4"></i> <?= htmlspecialchars($username_err) ?></p>
+                    <p class="mt-2 text-sm text-red-500 flex items-center gap-1 font-medium"><i data-lucide="alert-circle"
+                            class="w-4 h-4"></i> <?= htmlspecialchars($username_err) ?></p>
                 <?php endif; ?>
             </div>
 
@@ -224,35 +241,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label for="password" class="block text-sm font-bold text-brand-navy mb-2">Kata Sandi</label>
                 <div class="relative group">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <i data-lucide="lock" class="w-5 h-5 text-slate-400 group-focus-within:text-brand-teal transition-colors"></i>
+                        <i data-lucide="lock"
+                            class="w-5 h-5 text-slate-400 group-focus-within:text-brand-teal transition-colors"></i>
                     </div>
-                    <input type="password" name="password" id="password" class="block w-full pl-11 pr-12 py-3 bg-white/50 border <?= !empty($password_err) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all placeholder-slate-400" placeholder="••••••••" required autocomplete="new-password">
-                    <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                    <input type="password" name="password" id="password"
+                        class="block w-full pl-11 pr-12 py-3 bg-white/50 border <?= !empty($password_err) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all placeholder-slate-400"
+                        placeholder="••••••••" required autocomplete="new-password">
+                    <button type="button" id="togglePassword"
+                        class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
                         <i data-lucide="eye" id="eyeIcon" class="w-5 h-5"></i>
                     </button>
                 </div>
                 <?php if (!empty($password_err)): ?>
-                    <p class="mt-2 text-sm text-red-500 flex items-center gap-1 font-medium"><i data-lucide="alert-circle" class="w-4 h-4"></i> <?= htmlspecialchars($password_err) ?></p>
+                    <p class="mt-2 text-sm text-red-500 flex items-center gap-1 font-medium"><i data-lucide="alert-circle"
+                            class="w-4 h-4"></i> <?= htmlspecialchars($password_err) ?></p>
                 <?php endif; ?>
             </div>
 
-            <button type="submit" class="w-full bg-brand-navy hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-navy/30 transform hover:-translate-y-1 transition-all mb-6">
+            <button type="submit"
+                class="w-full bg-brand-navy hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-navy/30 transform hover:-translate-y-1 transition-all mb-6">
                 Masuk
             </button>
         </form>
-        
+
         <div class="text-center border-t border-slate-300 pt-6">
             <p class="text-brand-navy text-sm font-medium mb-3">Belum punya akun?</p>
-            <a href="register.php" class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-brand-teal border-2 border-brand-teal/20 hover:border-brand-teal font-bold py-3 px-4 rounded-xl transform hover:-translate-y-1 transition-all mb-4">
+            <a href="register.php"
+                class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-brand-teal border-2 border-brand-teal/20 hover:border-brand-teal font-bold py-3 px-4 rounded-xl transform hover:-translate-y-1 transition-all mb-4">
                 <i data-lucide="user-plus" class="w-5 h-5"></i> Daftar Akun UMKM Baru
             </a>
 
             <!-- Lupa Password -->
-            <a href="https://wa.me/628316061669?text=Halo%20Admin%20UMKM%20Desa%20Hegarmanah%2C%20saya%20lupa%20password%20akun%20saya.%20Mohon%20bantuannya." target="_blank" class="w-full flex items-center justify-center gap-2 bg-green-50 hover:bg-green-100 text-green-600 border-2 border-green-200 hover:border-green-400 font-bold py-3 px-4 rounded-xl transform hover:-translate-y-1 transition-all mb-6">
+            <a href="https://wa.me/628316061669?text=Halo%20Admin%20UMKM%20Desa%20Hegarmanah%2C%20saya%20lupa%20password%20akun%20saya.%20Mohon%20bantuannya."
+                target="_blank"
+                class="w-full flex items-center justify-center gap-2 bg-green-50 hover:bg-green-100 text-green-600 border-2 border-green-200 hover:border-green-400 font-bold py-3 px-4 rounded-xl transform hover:-translate-y-1 transition-all mb-6">
                 <i data-lucide="message-circle" class="w-5 h-5"></i> Lupa Password? Hubungi Admin
             </a>
-            
-            <a href="index.php" class="inline-flex items-center text-sm font-bold text-slate-700 hover:text-brand-navy transition-colors gap-1">
+
+            <a href="index.php"
+                class="inline-flex items-center text-sm font-bold text-slate-700 hover:text-brand-navy transition-colors gap-1">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Beranda
             </a>
         </div>
@@ -261,16 +288,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <?php if (!empty($username_err) || !empty($password_err)): ?>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal Masuk',
-                text: '<?= htmlspecialchars(!empty($username_err) ? $username_err : $password_err) ?>',
-                confirmButtonColor: '#0f172a'
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Masuk',
+                    text: '<?= htmlspecialchars(!empty($username_err) ? $username_err : $password_err) ?>',
+                    confirmButtonColor: '#0f172a'
+                });
             });
-        });
-    </script>
+        </script>
     <?php endif; ?>
 
     <!-- Initialize Lucide Icons -->
@@ -285,9 +312,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         togglePassword.addEventListener('click', function () {
             const isPassword = passwordInput.getAttribute('type') === 'password';
             passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-            
+
             // Update icon
-            if(isPassword) {
+            if (isPassword) {
                 eyeIcon.setAttribute('data-lucide', 'eye-off');
             } else {
                 eyeIcon.setAttribute('data-lucide', 'eye');
@@ -337,4 +364,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         });
     </script>
 </body>
+
 </html>
