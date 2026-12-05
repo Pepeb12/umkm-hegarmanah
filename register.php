@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['email_daftar'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
-    
+
     $nama_pemilik = trim($_POST['nama_pemilik']);
     $nama_usaha = trim($_POST['nama_usaha']);
     $kategori_id = $_POST['kategori_id'];
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($tanggal_berdiri)) $errors['tanggal_berdiri'] = "Tanggal Berdiri wajib diisi!";
     if (empty($deskripsi)) $errors['deskripsi'] = "Deskripsi wajib diisi!";
 
-    // Validasi Foto
+    // Validasi Foto Profil Usaha
     $foto_name = '';
     if (!isset($_FILES['foto']) || $_FILES['foto']['error'] !== UPLOAD_ERR_OK) {
         $errors['foto'] = "Foto profil usaha wajib diunggah!";
@@ -91,6 +91,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Validasi Foto KTP
+    $foto_ktp_name = '';
+    if (!isset($_FILES['foto_ktp']) || $_FILES['foto_ktp']['error'] !== UPLOAD_ERR_OK) {
+        $errors['foto_ktp'] = "Foto KTP wajib diunggah!";
+    } else {
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+        if (!in_array($_FILES['foto_ktp']['type'], $allowedTypes)) {
+            $errors['foto_ktp'] = "Format foto KTP harus JPG atau PNG.";
+        } elseif ($_FILES['foto_ktp']['size'] > 2 * 1024 * 1024) { // 2MB
+            $errors['foto_ktp'] = "Ukuran foto KTP maksimal 2MB.";
+        }
+    }
+
     if (empty($errors)) {
         try {
             $pdo->beginTransaction();
@@ -98,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Insert User
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
             $role = 'pelaku';
-            
+
             $stmtUser = $pdo->prepare("INSERT INTO users (username, password, role) VALUES (:username, :password, :role)");
             $stmtUser->execute([
                 ':username' => $username,
@@ -107,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             $user_id = $pdo->lastInsertId();
 
-            // Proses Upload Foto
+            // Proses Upload Foto Profil Usaha
             $foto_name = time() . '_' . basename($_FILES['foto']['name']);
             $target_dir = "uploads/umkm/";
             if (!is_dir($target_dir)) {
@@ -115,9 +128,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             move_uploaded_file($_FILES['foto']['tmp_name'], $target_dir . $foto_name);
 
+            // Proses Upload Foto KTP
+            $foto_ktp_name = time() . '_ktp_' . basename($_FILES['foto_ktp']['name']);
+            $target_dir_ktp = "uploads/ktp/";
+            if (!is_dir($target_dir_ktp)) {
+                mkdir($target_dir_ktp, 0777, true);
+            }
+            move_uploaded_file($_FILES['foto_ktp']['tmp_name'], $target_dir_ktp . $foto_ktp_name);
+
             // Insert UMKM
-            $stmtUmkm = $pdo->prepare("INSERT INTO umkm (user_id, kategori_id, nama_usaha, nama_pemilik, no_hp, alamat, link_gmaps, dusun, rw, deskripsi, status, nik, nama_ktp, tanggal_berdiri, foto) 
-                                       VALUES (:user_id, :kategori_id, :nama_usaha, :nama_pemilik, :no_hp, :alamat, :link_gmaps, :dusun, :rw, :deskripsi, 'MENUNGGU VERIFIKASI', :nik, :nama_ktp, :tanggal_berdiri, :foto)");
+            $stmtUmkm = $pdo->prepare("INSERT INTO umkm (user_id, kategori_id, nama_usaha, nama_pemilik, no_hp, alamat, link_gmaps, dusun, rw, deskripsi, status, nik, nama_ktp, foto_ktp, tanggal_berdiri, foto) 
+                                       VALUES (:user_id, :kategori_id, :nama_usaha, :nama_pemilik, :no_hp, :alamat, :link_gmaps, :dusun, :rw, :deskripsi, 'MENUNGGU VERIFIKASI', :nik, :nama_ktp, :foto_ktp, :tanggal_berdiri, :foto)");
             $stmtUmkm->execute([
                 ':user_id' => $user_id,
                 ':kategori_id' => $kategori_id,
@@ -131,6 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':deskripsi' => $deskripsi,
                 ':nik' => $nik,
                 ':nama_ktp' => $nama_ktp,
+                ':foto_ktp' => $foto_ktp_name,
                 ':tanggal_berdiri' => $tanggal_berdiri,
                 ':foto' => $foto_name
             ]);
@@ -146,17 +168,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <link rel="icon" type="image/png" href="assets/img/logo.png?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Pelaku UMKM - Desa Hegarmanah</title>
-    
+
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -179,10 +202,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     },
                     keyframes: {
                         blob: {
-                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
-                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
-                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '0%': {
+                                transform: 'translate(0px, 0px) scale(1)'
+                            },
+                            '33%': {
+                                transform: 'translate(30px, -50px) scale(1.1)'
+                            },
+                            '66%': {
+                                transform: 'translate(-20px, 20px) scale(0.9)'
+                            },
+                            '100%': {
+                                transform: 'translate(0px, 0px) scale(1)'
+                            },
                         }
                     }
                 }
@@ -195,10 +226,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <style>
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
 
         /* Glassmorphism */
         .glass {
@@ -207,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.5);
         }
-        
+
         /* Dynamic Background Pattern for Public Pages */
         .bg-pattern {
             background-color: #FDE047 !important;
@@ -228,17 +271,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             justify-content: center;
             flex-direction: column;
-            background-color: rgba(255,255,255,0.5);
+            background-color: rgba(255, 255, 255, 0.5);
             transition: all 0.3s ease;
             cursor: pointer;
         }
-        .file-upload-wrapper:hover, .file-upload-wrapper.dragover {
+
+        .file-upload-wrapper:hover,
+        .file-upload-wrapper.dragover {
             border-color: #0d9488;
             background-color: rgba(13, 148, 136, 0.05);
         }
+
         .file-upload-input {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             opacity: 0;
             width: 100%;
             height: 100%;
@@ -246,6 +295,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </style>
 </head>
+
 <body class="bg-pattern antialiased min-h-screen py-6 px-4 md:py-10 md:px-8 relative overflow-x-hidden">
 
     <!-- Floating Background Blobs -->
@@ -253,7 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="fixed top-0 right-0 w-[500px] h-[500px] bg-brand-orange rounded-full mix-blend-multiply filter blur-[100px] opacity-30 animate-blob animation-delay-2000 pointer-events-none"></div>
 
     <div class="w-full max-w-6xl mx-auto bg-white rounded-[2rem] lg:rounded-[2.5rem] relative z-10 overflow-hidden flex flex-col lg:flex-row mt-4 md:mt-0 border border-slate-200">
-        
+
         <!-- Left Panel: Notice -->
         <div class="lg:w-2/5 bg-gradient-to-br from-brand-navy to-slate-900 p-8 lg:p-12 text-white relative flex flex-col justify-between overflow-hidden">
             <!-- Decorative Elements -->
@@ -269,7 +319,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </a>
 
                 <h3 class="text-3xl font-black mb-6 leading-tight">Ketentuan<br>Pendaftaran</h3>
-                
+
                 <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 mb-8">
                     <p class="text-sm leading-relaxed text-teal-100 mb-0 font-medium">
                         Pelaku UMKM HARUS berdomisili atau memiliki tempat usaha di wilayah <strong class="text-white text-base">Desa Hegarmanah, Kecamatan Jatinangor</strong>
@@ -322,7 +372,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <form method="POST" action="" autocomplete="off" enctype="multipart/form-data">
-                    
+
                     <!-- Akun Login Section -->
                     <div class="mb-10">
                         <h6 class="text-sm font-bold text-brand-teal uppercase tracking-widest mb-4 flex items-center gap-2">
@@ -332,9 +382,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 mb-2">Alamat Gmail *</label>
                                 <input type="email" name="email_daftar" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['email']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all placeholder-slate-400" placeholder="contoh@gmail.com" value="<?= isset($_POST['email_daftar']) ? htmlspecialchars($_POST['email_daftar']) : '' ?>" autocomplete="new-password">
-                                <?php if(isset($errors['email'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['email'] ?></p><?php endif; ?>
+                                <?php if (isset($errors['email'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['email'] ?></p><?php endif; ?>
                             </div>
-                            
+
                             <div class="grid md:grid-cols-2 gap-5">
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">Password *</label>
@@ -344,7 +394,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             <i data-lucide="eye" id="eyeIcon" class="w-4 h-4"></i>
                                         </button>
                                     </div>
-                                    <?php if(isset($errors['password'])): ?>
+                                    <?php if (isset($errors['password'])): ?>
                                         <p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['password'] ?></p>
                                     <?php else: ?>
                                         <p class="mt-1 text-xs text-slate-400">Min. 8 karakter, huruf besar, kecil & angka</p>
@@ -358,7 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             <i data-lucide="eye" id="eyeIconConfirm" class="w-4 h-4"></i>
                                         </button>
                                     </div>
-                                    <?php if(isset($errors['confirm_password'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['confirm_password'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['confirm_password'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['confirm_password'] ?></p><?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -370,17 +420,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <i data-lucide="store" class="w-4 h-4"></i> Identitas Usaha & Pemilik
                         </h6>
                         <div class="space-y-5">
-                            
+
                             <div class="grid md:grid-cols-2 gap-5">
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">NIK KTP *</label>
                                     <input type="text" name="nik" maxlength="16" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['nik']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all" value="<?= isset($_POST['nik']) ? htmlspecialchars($_POST['nik']) : '' ?>">
-                                    <?php if(isset($errors['nik'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nik'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['nik'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nik'] ?></p><?php endif; ?>
                                 </div>
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">Nama Sesuai KTP *</label>
                                     <input type="text" name="nama_ktp" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['nama_ktp']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all" value="<?= isset($_POST['nama_ktp']) ? htmlspecialchars($_POST['nama_ktp']) : '' ?>">
-                                    <?php if(isset($errors['nama_ktp'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nama_ktp'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['nama_ktp'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nama_ktp'] ?></p><?php endif; ?>
                                 </div>
                             </div>
 
@@ -388,12 +438,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">Nama Pemilik/Panggilan *</label>
                                     <input type="text" name="nama_pemilik" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['nama_pemilik']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all" value="<?= isset($_POST['nama_pemilik']) ? htmlspecialchars($_POST['nama_pemilik']) : '' ?>">
-                                    <?php if(isset($errors['nama_pemilik'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nama_pemilik'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['nama_pemilik'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nama_pemilik'] ?></p><?php endif; ?>
                                 </div>
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">No. HP / WhatsApp *</label>
                                     <input type="text" name="no_hp" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['no_hp']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all" value="<?= isset($_POST['no_hp']) ? htmlspecialchars($_POST['no_hp']) : '' ?>">
-                                    <?php if(isset($errors['no_hp'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['no_hp'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['no_hp'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['no_hp'] ?></p><?php endif; ?>
                                 </div>
                             </div>
 
@@ -401,19 +451,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">Nama Usaha *</label>
                                     <input type="text" name="nama_usaha" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['nama_usaha']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all" value="<?= isset($_POST['nama_usaha']) ? htmlspecialchars($_POST['nama_usaha']) : '' ?>">
-                                    <?php if(isset($errors['nama_usaha'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nama_usaha'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['nama_usaha'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['nama_usaha'] ?></p><?php endif; ?>
                                 </div>
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">Kategori *</label>
                                     <select name="kategori_id" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['kategori_id']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all appearance-none cursor-pointer">
                                         <option value="">-- Pilih --</option>
-                                        <?php foreach($kategoris as $k): ?>
+                                        <?php foreach ($kategoris as $k): ?>
                                             <option value="<?= $k['id'] ?>" <?= (isset($_POST['kategori_id']) && $_POST['kategori_id'] == $k['id']) ? 'selected' : '' ?>>
                                                 <?= htmlspecialchars($k['nama_kategori']) ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <?php if(isset($errors['kategori_id'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['kategori_id'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['kategori_id'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['kategori_id'] ?></p><?php endif; ?>
                                 </div>
                             </div>
 
@@ -421,7 +471,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Berdiri *</label>
                                     <input type="date" name="tanggal_berdiri" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['tanggal_berdiri']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all text-slate-600" value="<?= isset($_POST['tanggal_berdiri']) ? htmlspecialchars($_POST['tanggal_berdiri']) : '' ?>">
-                                    <?php if(isset($errors['tanggal_berdiri'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['tanggal_berdiri'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['tanggal_berdiri'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['tanggal_berdiri'] ?></p><?php endif; ?>
                                 </div>
                                 <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">Foto Profil Usaha *</label>
@@ -430,14 +480,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <span class="text-sm text-slate-500 font-medium px-2 text-center" id="fileName">Klik atau seret foto ke sini (JPG/PNG maks 2MB)</span>
                                         <input type="file" name="foto" accept="image/jpeg, image/png, image/jpg" class="file-upload-input" id="fileInput">
                                     </div>
-                                    <?php if(isset($errors['foto'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['foto'] ?></p><?php endif; ?>
+                                    <?php if (isset($errors['foto'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['foto'] ?></p><?php endif; ?>
                                 </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Foto KTP *</label>
+                                <div class="file-upload-wrapper <?= isset($errors['foto_ktp']) ? 'border-red-500' : '' ?>" id="dropZoneKtp">
+                                    <i data-lucide="id-card" class="w-8 h-8 text-slate-400 mb-2"></i>
+                                    <span class="text-sm text-slate-500 font-medium px-2 text-center" id="fileNameKtp">Klik atau seret foto KTP ke sini (JPG/PNG maks 2MB)</span>
+                                    <input type="file" name="foto_ktp" accept="image/jpeg, image/png, image/jpg" class="file-upload-input" id="fileInputKtp">
+                                </div>
+                                <?php if (isset($errors['foto_ktp'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['foto_ktp'] ?></p><?php endif; ?>
                             </div>
 
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 mb-2">Deskripsi Singkat Usaha *</label>
                                 <textarea name="deskripsi" rows="3" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['deskripsi']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all resize-none" placeholder="Ceritakan keunggulan produk/layanan Anda..."><?= isset($_POST['deskripsi']) ? htmlspecialchars($_POST['deskripsi']) : '' ?></textarea>
-                                <?php if(isset($errors['deskripsi'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['deskripsi'] ?></p><?php endif; ?>
+                                <?php if (isset($errors['deskripsi'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['deskripsi'] ?></p><?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -460,7 +520,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     }
                                     ?>
                                 </select>
-                                <?php if(isset($errors['dusun'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['dusun'] ?></p><?php endif; ?>
+                                <?php if (isset($errors['dusun'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['dusun'] ?></p><?php endif; ?>
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 mb-2">RW *</label>
@@ -474,12 +534,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     }
                                     ?>
                                 </select>
-                                <?php if(isset($errors['rw'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['rw'] ?></p><?php endif; ?>
+                                <?php if (isset($errors['rw'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['rw'] ?></p><?php endif; ?>
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 mb-2">Jalan / Patokan *</label>
                                 <input type="text" name="alamat" class="block w-full px-4 py-3 bg-white/50 border <?= isset($errors['alamat']) ? 'border-red-500' : 'border-slate-200' ?> rounded-xl focus:ring-2 focus:ring-brand-teal/50 focus:border-brand-teal focus:outline-none transition-all" value="<?= isset($_POST['alamat']) ? htmlspecialchars($_POST['alamat']) : '' ?>" placeholder="Cth: Depan Balai Desa">
-                                <?php if(isset($errors['alamat'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['alamat'] ?></p><?php endif; ?>
+                                <?php if (isset($errors['alamat'])): ?><p class="mt-1 text-sm text-red-500 font-medium"><?= $errors['alamat'] ?></p><?php endif; ?>
                             </div>
                         </div>
                         <div class="mb-5">
@@ -492,10 +552,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <button type="submit" class="w-full bg-brand-teal hover:bg-teal-600 text-white font-black py-4 px-6 rounded-xl shadow-xl shadow-brand-teal/30 transform hover:-translate-y-1 transition-all flex items-center justify-center gap-2 text-lg">
                         <i data-lucide="rocket" class="w-5 h-5"></i> Kirim Pendaftaran
                     </button>
-                    
+
                     <div class="text-center mt-6">
                         <a href="index.php" class="text-sm font-bold text-slate-400 hover:text-brand-navy transition-colors">
-                            &laquo; Kembali ke Beranda
+                            « Kembali ke Beranda
                         </a>
                     </div>
                 </form>
@@ -513,12 +573,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);
 
-            if(btn && input && icon) {
+            if (btn && input && icon) {
                 btn.addEventListener('click', function() {
                     const isPassword = input.getAttribute('type') === 'password';
                     input.setAttribute('type', isPassword ? 'text' : 'password');
-                    
-                    if(isPassword) {
+
+                    if (isPassword) {
                         icon.setAttribute('data-lucide', 'eye-off');
                     } else {
                         icon.setAttribute('data-lucide', 'eye');
@@ -531,12 +591,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         setupTogglePassword('password', 'togglePassword', 'eyeIcon');
         setupTogglePassword('confirm_password', 'toggleConfirmPassword', 'eyeIconConfirm');
 
-        // File upload UI update
+        // File upload UI update - Foto Profil Usaha
         const fileInput = document.getElementById('fileInput');
         const fileName = document.getElementById('fileName');
         const dropZone = document.getElementById('dropZone');
 
-        if(fileInput && fileName) {
+        if (fileInput && fileName) {
             fileInput.addEventListener('change', function(e) {
                 if (e.target.files.length > 0) {
                     fileName.textContent = e.target.files[0].name;
@@ -551,6 +611,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             });
         }
+
+        // File upload UI update - Foto KTP
+        const fileInputKtp = document.getElementById('fileInputKtp');
+        const fileNameKtp = document.getElementById('fileNameKtp');
+        const dropZoneKtp = document.getElementById('dropZoneKtp');
+
+        if (fileInputKtp && fileNameKtp) {
+            fileInputKtp.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    fileNameKtp.textContent = e.target.files[0].name;
+                    fileNameKtp.classList.add('text-brand-teal', 'font-bold');
+                    dropZoneKtp.style.borderColor = '#0d9488';
+                    dropZoneKtp.style.backgroundColor = 'rgba(13, 148, 136, 0.05)';
+                } else {
+                    fileNameKtp.textContent = 'Klik atau seret foto KTP ke sini (JPG/PNG maks 2MB)';
+                    fileNameKtp.classList.remove('text-brand-teal', 'font-bold');
+                    dropZoneKtp.style.borderColor = '#cbd5e1';
+                    dropZoneKtp.style.backgroundColor = 'rgba(255,255,255,0.5)';
+                }
+            });
+        }
     </script>
 </body>
+
 </html>

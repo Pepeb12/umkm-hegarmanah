@@ -49,7 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $umkmData = $stmtUmkm->fetch();
 
                         if (!$umkmData) {
-                            // Akun baru, belum mengisi profil / belum diproses admin
                             $can_login = false;
                             $username_err = "⚠️ Akun Anda belum diverifikasi oleh Admin. Silakan tunggu proses verifikasi atau hubungi Admin Desa Hegarmanah.";
                         } elseif ($umkmData['status'] === 'MENUNGGU VERIFIKASI') {
@@ -107,8 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -126,17 +124,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             orange: '#f59e0b',
                             light: '#f8fafc'
                         }
-                    },
-                    animation: {
-                        'blob': 'blob 7s infinite',
-                    },
-                    keyframes: {
-                        blob: {
-                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
-                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
-                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
-                        }
                     }
                 }
             }
@@ -147,15 +134,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        /* Glassmorphism */
-        .glass {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        /* Dynamic Background Pattern for Public Pages */
         .bg-pattern {
             background-color: #FDE047 !important;
             background-image: url("assets/img/home-pattern.svg") !important;
@@ -164,7 +142,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background-position: center !important;
         }
 
-        /* Segmented Control Animation */
         .role-indicator {
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -178,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="bg-pattern antialiased min-h-screen flex items-center justify-center p-6 relative overflow-x-hidden">
 
     <!-- Card -->
-    <div class="bg-white w-full max-w-md rounded-[2.5rem] p-6 sm:p-10 relative z-10 my-10">
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] p-6 sm:p-10 relative z-10 my-10 shadow-2xl">
 
         <!-- Header -->
         <div class="text-center mb-8">
@@ -192,7 +169,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Custom Segmented Control for Role -->
         <div class="relative bg-slate-200/50 rounded-full p-1 mb-8 flex" id="roleTabs">
-            <!-- Background Indicator -->
             <div class="absolute top-1 left-1 bottom-1 w-[calc(50%-4px)] bg-brand-navy rounded-full shadow-md role-indicator"
                 id="roleIndicator"></div>
 
@@ -213,7 +189,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <form method="POST" action="" autocomplete="off" novalidate id="loginForm">
-            <!-- Hidden Role Input to hold the selected value -->
             <input type="hidden" name="role_type" id="role_type"
                 value="<?= isset($_POST['role_type']) ? htmlspecialchars($_POST['role_type']) : 'pelaku' ?>">
 
@@ -237,8 +212,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <!-- Password Input -->
-            <div class="mb-8">
-                <label for="password" class="block text-sm font-bold text-brand-navy mb-2">Kata Sandi</label>
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="password" class="block text-sm font-bold text-brand-navy">Kata Sandi</label>
+                    <a href="lupa_password.php" class="text-xs font-bold text-brand-teal hover:underline">Lupa Password?</a>
+                </div>
                 <div class="relative group">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <i data-lucide="lock"
@@ -259,7 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <button type="submit"
-                class="w-full bg-brand-navy hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-navy/30 transform hover:-translate-y-1 transition-all mb-6">
+                class="w-full bg-brand-navy hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-navy/30 transform hover:-translate-y-1 transition-all mb-6 mt-4">
                 Masuk
             </button>
         </form>
@@ -267,15 +245,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="text-center border-t border-slate-300 pt-6">
             <p class="text-brand-navy text-sm font-medium mb-3">Belum punya akun?</p>
             <a href="register.php"
-                class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-brand-teal border-2 border-brand-teal/20 hover:border-brand-teal font-bold py-3 px-4 rounded-xl transform hover:-translate-y-1 transition-all mb-4">
+                class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-brand-teal border-2 border-brand-teal/20 hover:border-brand-teal font-bold py-3 px-4 rounded-xl transform hover:-translate-y-1 transition-all mb-3">
                 <i data-lucide="user-plus" class="w-5 h-5"></i> Daftar Akun UMKM Baru
             </a>
 
-            <!-- Lupa Password -->
-            <a href="https://wa.me/628316061669?text=Halo%20Admin%20UMKM%20Desa%20Hegarmanah%2C%20saya%20lupa%20password%20akun%20saya.%20Mohon%20bantuannya."
+            <!-- Kontak WA Admin Resmi (+62 838-1606-1669) -->
+            <a href="https://wa.me/6283816061669?text=Halo%20Admin%20UMKM%20Desa%20Hegarmanah%2C%20saya%20membutuhkan%20bantuan%20terkait%20akun%20UMKM%20saya."
                 target="_blank"
                 class="w-full flex items-center justify-center gap-2 bg-green-50 hover:bg-green-100 text-green-600 border-2 border-green-200 hover:border-green-400 font-bold py-3 px-4 rounded-xl transform hover:-translate-y-1 transition-all mb-6">
-                <i data-lucide="message-circle" class="w-5 h-5"></i> Lupa Password? Hubungi Admin
+                <i data-lucide="message-circle" class="w-5 h-5"></i> Hubungi Admin (+62 838-1606-1669)
             </a>
 
             <a href="index.php"
@@ -289,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <?php if (!empty($username_err) || !empty($password_err)): ?>
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+            document.addEventListener('DOMContentLoaded', function() {
                 Swal.fire({
                     icon: 'error',
                     title: 'Gagal Masuk',
@@ -304,25 +282,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <script>
         lucide.createIcons();
 
-        // Toggle Password Logic
         const togglePassword = document.getElementById('togglePassword');
         const passwordInput = document.getElementById('password');
         const eyeIcon = document.getElementById('eyeIcon');
 
-        togglePassword.addEventListener('click', function () {
+        togglePassword.addEventListener('click', function() {
             const isPassword = passwordInput.getAttribute('type') === 'password';
             passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-
-            // Update icon
-            if (isPassword) {
-                eyeIcon.setAttribute('data-lucide', 'eye-off');
-            } else {
-                eyeIcon.setAttribute('data-lucide', 'eye');
-            }
+            eyeIcon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
             lucide.createIcons();
         });
 
-        // Switch Role Logic (Segmented Control)
         function switchRole(role) {
             const indicator = document.getElementById('roleIndicator');
             const hiddenInput = document.getElementById('role_type');
@@ -331,7 +301,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             hiddenInput.value = role;
 
-            // Clear errors when switching tabs
             document.getElementById('username').value = '';
             document.getElementById('password').value = '';
             const errorMsgs = document.querySelectorAll('.text-red-500');
@@ -357,7 +326,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // Initialize indicator position on page load
         document.addEventListener('DOMContentLoaded', () => {
             const currentRole = document.getElementById('role_type').value;
             switchRole(currentRole);

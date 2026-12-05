@@ -1,13 +1,36 @@
 <?php
-// includes/auth.php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-// Fungsi untuk mengecek apakah user sudah login sebagai admin
-function checkAdminLogin() {
-    if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-        // Jika belum login, arahkan ke halaman login
+function checkAdminLogin()
+{
+    if (!isset($_SESSION['user_id'])) {
+        header("Location: ../login.php");
+        exit;
+    }
+    if (($_SESSION['role'] ?? '') === 'pelaku') {
+        header("Location: ../pelaku/dashboard.php");
+        exit;
+    }
+    if (($_SESSION['role'] ?? '') !== 'admin') {
         header("Location: ../login.php");
         exit;
     }
 }
-?>
+
+function checkPelakuLogin()
+{
+    if (!isset($_SESSION['user_id'])) {
+        header("Location: ../login.php");
+        exit;
+    }
+    if (($_SESSION['role'] ?? '') === 'admin') {
+        header("Location: ../admin/dashboard.php");
+        exit;
+    }
+    if (($_SESSION['role'] ?? '') !== 'pelaku') {
+        header("Location: ../login.php");
+        exit;
+    }
+}

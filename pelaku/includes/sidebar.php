@@ -1,38 +1,34 @@
 <?php
-// pelaku/includes/sidebar.php
+// includes/sidebar.php
+if (!isset($pdo)) {
+    require_once __DIR__ . '/../koneksi.php';
+}
+
 $currentPage = basename($_SERVER['PHP_SELF']);
 
-$namaPemilik = 'Panel UMKM';
-$fotoProfilSidebar = '';
+// Hitung jumlah UMKM yang menunggu verifikasi pendaftaran
+$badgeVerifikasi = 0;
+// Hitung jumlah UMKM yang mengajukan reset password (PENDING)
+$badgeResetPassword = 0;
 
-if (isset($_SESSION['user_id']) && isset($pdo)) {
-    // Ambil nama pemilik dari UMKM
-    $stmtUmkmSidebar = $pdo->prepare("SELECT nama_pemilik FROM umkm WHERE user_id = :user_id LIMIT 1");
-    $stmtUmkmSidebar->execute([':user_id' => $_SESSION['user_id']]);
-    $umkmDataSidebar = $stmtUmkmSidebar->fetch();
-    
-    // Ambil foto profil dari Users
-    $stmtUserSidebar = $pdo->prepare("SELECT foto_profil FROM users WHERE id = :id LIMIT 1");
-    $stmtUserSidebar->execute([':id' => $_SESSION['user_id']]);
-    $userDataSidebar = $stmtUserSidebar->fetch();
-    
-    if ($userDataSidebar && !empty($userDataSidebar['foto_profil'])) {
-        $fotoProfilSidebar = $userDataSidebar['foto_profil'];
-    }
-    if ($umkmDataSidebar && isset($umkmDataSidebar['nama_pemilik']) && trim($umkmDataSidebar['nama_pemilik']) !== '') {
-        $namaPemilik = trim($umkmDataSidebar['nama_pemilik']);
-    }
+if (isset($pdo)) {
+    $stmtBadge = $pdo->query("SELECT COUNT(*) FROM umkm WHERE status = 'MENUNGGU VERIFIKASI'");
+    $badgeVerifikasi = (int) $stmtBadge->fetchColumn();
+
+    $stmtResetBadge = $pdo->query("
+        SELECT COUNT(*) 
+        FROM umkm 
+        JOIN users ON umkm.user_id = users.id 
+        WHERE users.status_reset_password = 'PENDING'
+    ");
+    $badgeResetPassword = (int) $stmtResetBadge->fetchColumn();
 }
 ?>
 <div class="col-md-4 col-lg-3 d-md-block sidebar collapse vh-100 p-0 text-white">
     <div class="sidebar-brand text-center py-4">
-        <?php if (!empty($fotoProfilSidebar) && file_exists(__DIR__ . "/../../uploads/profil/" . $fotoProfilSidebar)): ?>
-            <img src="../uploads/profil/<?= htmlspecialchars($fotoProfilSidebar) ?>" alt="Foto Profil" class="rounded-circle border border-2 border-white object-fit-cover shadow-sm zoomable-logo" style="width: 80px; height: 80px; margin-bottom: 15px; background: white;">
-        <?php else: ?>
-            <img src="../assets/img/logo.png" alt="Logo UMKM" class="zoomable-logo" style="height: 70px; margin-bottom: 15px;">
-        <?php endif; ?>
-        <h5 class="fw-bold mb-1 text-white"><?= htmlspecialchars($namaPemilik) ?></h5>
-        <small class="fw-normal text-white-50"><?= htmlspecialchars($_SESSION['username']) ?></small>
+        <img src="../assets/img/logo.png" alt="Logo UMKM" style="height: 70px; margin-bottom: 15px;">
+        <h5 class="fw-bold m-0 text-white">ADMIN</h5>
+        <small class="fw-normal">UMKM Desa Hegarmanah</small>
     </div>
     <div class="position-sticky pt-3">
         <ul class="nav flex-column">
@@ -42,15 +38,33 @@ if (isset($_SESSION['user_id']) && isset($pdo)) {
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link text-white <?= $currentPage == 'profil_usaha.php' ? 'active' : '' ?>" href="profil_usaha.php">
-                    <i class="bi bi-shop me-2"></i> Profil Usaha
+                <a class="nav-link text-white <?= $currentPage == 'kategori.php' ? 'active' : '' ?>" href="kategori.php">
+                    <i class="bi bi-tags me-2"></i> Kategori
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link text-white <?= $currentPage == 'produk.php' ? 'active' : '' ?>" href="produk.php">
-                    <i class="bi bi-box-seam me-2"></i> Produk Saya
+                <a class="nav-link text-white <?= $currentPage == 'umkm.php' ? 'active' : '' ?>" href="umkm.php">
+                    <i class="bi bi-shop me-2"></i> Data UMKM
+                    <?php if ($badgeResetPassword > 0): ?>
+                        <span class="badge bg-danger rounded-pill float-end" title="<?= $badgeResetPassword ?> pengajuan reset password"><?= $badgeResetPassword ?></span>
+                    <?php endif; ?>
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link text-white <?= ($currentPage == 'umkm.php' && isset($_GET['status']) && $_GET['status'] === 'MENUNGGU VERIFIKASI') ? 'active' : '' ?>" href="umkm.php?status=MENUNGGU VERIFIKASI">
+                    <i class="bi bi-clipboard-check me-2"></i> Verifikasi Pendaftar
+                    <?php if ($badgeVerifikasi > 0): ?>
+                        <span class="badge bg-orange rounded-pill float-end"><?= $badgeVerifikasi ?></span>
+                    <?php endif; ?>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link text-white <?= $currentPage == 'laporan.php' ? 'active' : '' ?>" href="laporan.php">
+                    <i class="bi bi-file-earmark-bar-graph me-2"></i> Laporan
+                </a>
+            </li>
+
             <li class="nav-item mt-4">
                 <a class="nav-link text-white fw-bold" href="../logout.php">
                     <i class="bi bi-box-arrow-left me-2"></i> Logout

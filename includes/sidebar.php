@@ -1,12 +1,28 @@
 <?php
 // includes/sidebar.php
+if (!isset($pdo)) {
+    require_once __DIR__ . '/../koneksi.php';
+}
+
 $currentPage = basename($_SERVER['PHP_SELF']);
 
-// Hitung jumlah UMKM yang menunggu verifikasi untuk badge notifikasi
+// Hitung jumlah UMKM yang menunggu verifikasi pendaftaran
 $badgeVerifikasi = 0;
+// Hitung jumlah UMKM yang mengajukan reset password (PENDING)
+$badgeResetPassword = 0;
+
 if (isset($pdo)) {
     $stmtBadge = $pdo->query("SELECT COUNT(*) FROM umkm WHERE status = 'MENUNGGU VERIFIKASI'");
-    $badgeVerifikasi = $stmtBadge->fetchColumn();
+    $badgeVerifikasi = (int) $stmtBadge->fetchColumn();
+
+    $stmtResetBadge = $pdo->query("
+        SELECT COUNT(*) 
+        FROM umkm 
+        JOIN users ON umkm.user_id = users.id 
+        WHERE users.status_reset_password = 'PENDING' 
+          AND umkm.status NOT IN ('MENUNGGU VERIFIKASI', 'DRAFT')
+    ");
+    $badgeResetPassword = (int) $stmtResetBadge->fetchColumn();
 }
 ?>
 <div class="col-md-4 col-lg-3 d-md-block sidebar collapse vh-100 p-0 text-white">
@@ -28,14 +44,17 @@ if (isset($pdo)) {
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link text-white <?= ($currentPage == 'umkm.php' && !isset($_GET['status'])) ? 'active' : '' ?>" href="umkm.php">
+                <a class="nav-link text-white <?= $currentPage == 'umkm.php' ? 'active' : '' ?>" href="umkm.php">
                     <i class="bi bi-shop me-2"></i> Data UMKM
+                    <?php if ($badgeResetPassword > 0): ?>
+                        <span class="badge bg-danger rounded-pill float-end" title="<?= $badgeResetPassword ?> pengajuan reset password"><?= $badgeResetPassword ?></span>
+                    <?php endif; ?>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link text-white <?= ($currentPage == 'umkm.php' && isset($_GET['status']) && $_GET['status'] == 'MENUNGGU VERIFIKASI') ? 'active' : '' ?>" href="umkm.php?status=MENUNGGU VERIFIKASI">
+                <a class="nav-link text-white <?= ($currentPage == 'umkm.php' && isset($_GET['status']) && $_GET['status'] === 'MENUNGGU VERIFIKASI') ? 'active' : '' ?>" href="umkm.php?status=MENUNGGU VERIFIKASI">
                     <i class="bi bi-clipboard-check me-2"></i> Verifikasi Pendaftar
-                    <?php if (isset($badgeVerifikasi) && $badgeVerifikasi > 0): ?>
+                    <?php if ($badgeVerifikasi > 0): ?>
                         <span class="badge bg-orange rounded-pill float-end"><?= $badgeVerifikasi ?></span>
                     <?php endif; ?>
                 </a>
@@ -55,4 +74,3 @@ if (isset($pdo)) {
         </ul>
     </div>
 </div>
-

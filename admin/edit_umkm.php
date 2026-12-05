@@ -1,12 +1,8 @@
 <?php
 require_once '../includes/auth.php';
 checkAdminLogin();
-require_once '../koneksi.php';
-
-if (!isset($_GET['id'])) {
-    header("Location: umkm.php");
-    exit;
-}
+header("Location: umkm.php");
+exit;
 
 $id = $_GET['id'];
 
